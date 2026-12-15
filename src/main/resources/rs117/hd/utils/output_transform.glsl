@@ -1,5 +1,11 @@
 #pragma once
 
+#include MUI_ENABLED
+#include MUI_INTENSITY
+#include MUI_SHADOW
+#include MUI_WARMTH
+#include MUI_CONTRAST
+
 #include <uniforms/global.glsl>
 
 #include <utils/color_utils.glsl>
@@ -13,16 +19,17 @@
 // Applied before accessibility filters and gamma correction.
 vec3 farlagAwakeningGrade(vec3 rgb) {
     rgb = clamp(rgb, 0.0, 1.0);
+    vec3 original = rgb;
     float luma = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
     float midtone = 4.0 * luma * (1.0 - luma);
     float curved = luma * luma * (3.0 - 2.0 * luma);
-    rgb += vec3((curved - luma) * 0.18);
+    rgb += vec3((curved - luma) * 0.18 * (float(MUI_CONTRAST) / 100.0));
     rgb = mix(vec3(luma), rgb, 1.0 + 0.06 * midtone);
     float shadow = (1.0 - smoothstep(0.05, 0.55, luma)) * midtone;
     float highlight = smoothstep(0.45, 0.95, luma) * midtone;
-    rgb += shadow * vec3(-0.012, 0.002, 0.018);
-    rgb += highlight * vec3(0.016, 0.006, -0.010);
-    return clamp(rgb, 0.0, 1.0);
+    rgb += shadow * (float(MUI_SHADOW) / 100.0) * vec3(-0.012, 0.002, 0.018);
+    rgb += highlight * (float(MUI_WARMTH) / 100.0) * vec3(0.016, 0.006, -0.010);
+    return mix(original, clamp(rgb, 0.0, 1.0), float(MUI_INTENSITY) / 100.0);
 }
 
 vec3 applyColorAdjustments(vec3 srgb) {
@@ -33,7 +40,9 @@ vec3 applyColorAdjustments(vec3 srgb) {
         hsv.z = 0.5 + (hsv.z - 0.5) * uboGlobal.contrast;
         srgb = hsvToSrgb(hsv);
     }
-    srgb = farlagAwakeningGrade(srgb);
+    #if MUI_ENABLED
+        srgb = farlagAwakeningGrade(srgb);
+    #endif
     srgb = colorBlindnessCompensation(srgb);
     #if APPLY_COLOR_FILTER
         srgb = applyColorFilter(srgb);
