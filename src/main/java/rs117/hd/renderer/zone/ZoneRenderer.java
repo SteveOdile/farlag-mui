@@ -53,6 +53,7 @@ import rs117.hd.opengl.uniforms.UBOWorldViews;
 import rs117.hd.overlays.FrameTimer;
 import rs117.hd.overlays.Timer;
 import rs117.hd.renderer.Renderer;
+import rs117.hd.renderer.MuiBloom;
 import rs117.hd.renderer.SkyRenderer;
 import rs117.hd.scene.EnvironmentManager;
 import rs117.hd.scene.LightManager;
@@ -95,6 +96,8 @@ import static rs117.hd.utils.MathUtils.*;
 @Slf4j
 @Singleton
 public class ZoneRenderer implements Renderer {
+	private final MuiBloom muiBloom = new MuiBloom();
+	private boolean muiBloomFailed;
 	public static final int FRAMES_IN_FLIGHT = 3;
 	private static final long FENCE_SYNC_TIMEOUT_NS = SECONDS.toNanos(1);
 
@@ -241,6 +244,8 @@ public class ZoneRenderer implements Renderer {
 
 	@Override
 	public void destroy() {
+		muiBloom.destroy();
+		muiBloomFailed = false;
 		sceneFboValid = false;
 		pendingSceneSwap = null;
 
@@ -1402,6 +1407,16 @@ public class ZoneRenderer implements Renderer {
 					GL_COLOR_BUFFER_BIT,
 					config.sceneScalingMode().glFilter
 				);
+				if (config.muiEnabled() && Boolean.getBoolean("farlag.bloom") && !muiBloomFailed) {
+					try {
+						muiBloom.render(plugin.fboSceneResolve != 0 ? plugin.fboSceneResolve : plugin.fboScene,
+							plugin.awtContext.getFramebuffer(false), plugin.sceneResolution[0],
+							plugin.sceneResolution[1], plugin.sceneViewport, 0.75f, 0.35f, 1.5f);
+					} catch (RuntimeException ex) {
+						muiBloomFailed = true;
+						log.warn("Experimental MUI bloom disabled after failure", ex);
+					}
+				}
 			} else {
 				glBindFramebuffer(GL_FRAMEBUFFER, plugin.awtContext.getFramebuffer(false));
 				glClearColor(0, 0, 0, 1);
