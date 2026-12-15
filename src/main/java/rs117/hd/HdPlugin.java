@@ -977,6 +977,11 @@ public class HdPlugin extends Plugin {
 			.define("UI_SCALING_MODE", config.uiScalingMode())
 			.define("COLOR_BLINDNESS", config.colorBlindness())
 			.define("APPLY_COLOR_FILTER", configColorFilter != ColorFilter.NONE)
+			.define("MUI_ENABLED", config.muiEnabled())
+			.define("MUI_INTENSITY", Math.max(0, Math.min(100, config.muiIntensity())))
+			.define("MUI_SHADOW", Math.max(0, Math.min(100, config.muiShadow())))
+			.define("MUI_WARMTH", Math.max(0, Math.min(100, config.muiWarmth())))
+			.define("MUI_CONTRAST", Math.max(0, Math.min(100, config.muiContrast())))
 			.define("MATERIAL_COUNT", MaterialManager.MATERIALS.length)
 			.define("WATER_TYPE_COUNT", waterTypeManager.uboWaterTypes.getCount())
 			.define("WATER_SPECULAR_REFLECTIONS", config.waterSpecularReflections())
@@ -1985,6 +1990,11 @@ public class HdPlugin extends Plugin {
 								if (client.getGameState() == GameState.LOGGED_IN)
 									client.setGameState(GameState.LOADING);
 								break;
+							case "muiEnabled":
+							case "muiIntensity":
+							case "muiShadow":
+							case "muiWarmth":
+							case "muiContrast":
 							case KEY_COLOR_BLINDNESS:
 							case KEY_MACOS_INTEL_WORKAROUND:
 							case KEY_LIGHTS:
