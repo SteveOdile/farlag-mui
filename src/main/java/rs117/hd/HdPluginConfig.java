@@ -70,6 +70,33 @@ public interface HdPluginConfig extends Config
 {
 	String CONFIG_GROUP = "hd";
 
+	@ConfigSection(name = "Farlag MUI", description = "Awakening cinematic shader", position = 9, closedByDefault = false)
+	String muiSettings = "muiSettings";
+
+	@ConfigItem(keyName = "muiEnabled", name = "Awakening enabled", description = "Enable the experimental cinematic grade", position = 0, section = muiSettings)
+	default boolean muiEnabled() { return true; }
+
+	@Range(min = 0, max = 100)
+	@Units(Units.PERCENT)
+	@ConfigItem(keyName = "muiIntensity", name = "Color intensity", description = "Adjust color intensity strength", position = 1, section = muiSettings)
+	default int muiIntensity() { return 100; }
+
+	@Range(min = 0, max = 100)
+	@Units(Units.PERCENT)
+	@ConfigItem(keyName = "muiShadow", name = "Shadow tint", description = "Adjust shadow tint strength", position = 2, section = muiSettings)
+	default int muiShadow() { return 100; }
+
+	@Range(min = 0, max = 100)
+	@Units(Units.PERCENT)
+	@ConfigItem(keyName = "muiWarmth", name = "Highlight warmth", description = "Adjust highlight warmth strength", position = 3, section = muiSettings)
+	default int muiWarmth() { return 100; }
+
+	@Range(min = 0, max = 100)
+	@Units(Units.PERCENT)
+	@ConfigItem(keyName = "muiContrast", name = "Cinematic contrast", description = "Adjust cinematic contrast strength", position = 4, section = muiSettings)
+	default int muiContrast() { return 100; }
+
+
 	/*====== General settings ======*/
 
 	@ConfigSection(
